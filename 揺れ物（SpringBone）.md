@@ -1,3 +1,4 @@
+
 # 第5章 揺れ物（SpringBone）
 
 髪やスカート、アクセサリーなどの揺れは、VRM の **SpringBone** の仕組みで再現します。LiveVR は、モデルに設定された SpringBone を読み取って再生します。
@@ -7,7 +8,7 @@
 - 揺らしたい部分には、モデル側（VRM の書き出し元）で SpringBone の設定（揺れる骨の並び、当たり判定のコライダー、重力や硬さの値）を入れてください。SpringBone の設定が無いモデルは、LiveVR では揺れません。
 - 揺れの基本の性格（硬さ・重力のかかり方）は、モデルに設定された値が土台です。この後のアプリ側の調整は、その値への倍率として効きます。
 
-![図: SpringBone の仕組み](https://raw.githubusercontent.com/wiki/VTuber-Lab-dev/LiveVRStudio/images/fig-springbone.png)
+![図: SpringBone の仕組み](https://github.com/user-attachments/assets/04a82d29-04e9-4630-b1e4-01c16ce56f52)
 
 ## アプリ側で調整できること
 
