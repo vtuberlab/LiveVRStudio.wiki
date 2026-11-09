@@ -17,7 +17,7 @@ LiveVR が想定する基本の流れは、次の3ステップです。
 
 たとえば VRoid Studio で作ったモデルは、.vrm に書き出して LiveVR に追加するだけで、そのまま表示できます。まず表示までたどり着きたい方は、「対応形式と制限」と「VRoid Studio からの書き出し」を先に読んでください。
 
-![図: モデルを作り、.vrm に書き出して、LiveVR に追加するまでの流れ](https://raw.githubusercontent.com/wiki/VTuber-Lab-dev/LiveVRStudio/images/fig-home-flow.png)
+![図: モデルを作り、.vrm に書き出して、LiveVR に追加するまでの流れ](https://github.com/user-attachments/assets/38d7d601-ebc5-4d7c-9e15-1e24035912ab)
 
 ## このマニュアルの読み方
 
