@@ -1,3 +1,4 @@
+
 # 第2章 VRoid Studio からの書き出し
 
 モデルを作るツールはいくつかありますが、ここでは例として、VRoid Studio で作ったモデルを LiveVR で表示するまでの流れを説明します。一般的な流れ（VRM を作る手順そのもの）はどのツールでも共通で、VRoid Studio の操作は「例として VRoid Studio の場合」という位置づけで添えています。
@@ -11,7 +12,7 @@
 3. 書き出した.vrm を LiveVR に追加する
 4. 表示を確認する
 
-![図: VRoid Studio から LiveVR で表示するまでの流れ](https://raw.githubusercontent.com/wiki/VTuber-Lab-dev/LiveVRStudio/images/fig-vroid-flow.png)
+![図: VRoid Studio から LiveVR で表示するまでの流れ](https://github.com/user-attachments/assets/7d54bdcb-5501-408f-84b4-40ad7e0e144e)
 
 ## 手順1: モデルを作る
 
