@@ -2,7 +2,8 @@
 
 - 作成: 2026-11-06（咲耶の指示による草案）。2026-11-07 に咲耶の確認を経て、リポジトリの `docs/` へ投入した（[Issue #1414](https://github.com/VTuber-Lab-dev/livevr-studio/issues/1414)）
 - 現行化: 2026-11-07（[Issue #1574](https://github.com/VTuber-Lab-dev/livevr-studio/issues/1574)）。命令一覧を set／get（および clear）の対応が分かる形へ再整理し、全141件・製品経路の許可範囲・`/status` を現行の実装に合わせた
-- コード基準: `milestone/v0.0.1` 先端 `33dd4b90`（2026-11-07 時点）の実装コード（`LiveVRQaControlProtocol.cs` の `CommandNames` 全141件、`LiveVRQaControlTypes.cs` の `LiveVRControlChannelCommandFilter` ほか）と `tools/qa-control/README.md` から実読した内容
+- 現行化: 2026-11-13（[Issue #2290](https://github.com/VTuber-Lab-dev/livevr-studio/issues/2290)）。命令の総数と内訳の表記を、実装の実数（全175件・製品経路144件・常時拒否31件）に合わせて訂正した。命令一覧の内容そのものは変更していない
+- コード基準: `milestone/v0.0.1` 先端 `33d8d077`（2026-11-13 時点）の実装コード（`LiveVRQaControlProtocol.cs` の `CommandNames` 全175件、`LiveVRQaControlTypes.cs` の `LiveVRControlChannelCommandFilter` ほか）と `tools/qa-control/README.md` から実読した内容
 - 正本の分担: 本書は製品 API と QA 制御 API の**全体仕様**を1文書にまとめたものである。個別命令の引数の細部・`/status` の値域と null 条件などの**契約の細部は `tools/qa-control/README.md` が正本**であり、本書と README が食い違う場合は README を正とする（§6 参照）
 
 ## 1. 概要
@@ -13,8 +14,8 @@ LiveVR Studio は、localhost 上の HTTP で状態の読み取り・名前付�
 
 | 経路 | 有効化 | ポート | 認証 | 使える命令 |
 |---|---|---|---|---|
-| 製品 API（#72） | 設定画面の「外部制御」グループのスイッチ（既定オフ、再起動なしで即時反映） | 固定 **17661** | **トークン必須** | カテゴリ別フラグで許可された132件（§2.3）＋読み取り経路 |
-| QA 制御 API（#904） | 起動引数 `-livevrQaControl <ポート>` | 引数で指定（1〜65535） | なし（送信元ガードのみ） | 全161件（§3.2） |
+| 製品 API（#72） | 設定画面の「外部制御」グループのスイッチ（既定オフ、再起動なしで即時反映） | 固定 **17661** | **トークン必須** | カテゴリ別フラグで許可された144件（§2.3）＋読み取り経路 |
+| QA 制御 API（#904） | 起動引数 `-livevrQaControl <ポート>` | 引数で指定（1〜65535） | なし（送信元ガードのみ） | 全175件（§3.2） |
 
 共通事項:
 
@@ -55,7 +56,7 @@ LiveVR Studio は、localhost 上の HTTP で状態の読み取り・名前付�
 
 ### 2.3 許可リスト（カテゴリ別フラグ）
 
-製品経路で実行できる命令は、カテゴリ別のフラグで決まる（`LiveVRControlChannelCommandFilter`、#1226）。命令はまずカテゴリに振り分けられ、そのカテゴリのフラグがオフの命令はディスパッチ前に **403** で拒否する。どのカテゴリにも属さない命令（この版が知らない命令を含む）も同様に拒否する（フェイルクローズド）。2026-11-07 の決定で全カテゴリを開けたため、現行では全161命令のうち **132件** が製品経路で実行できる。フラグはフィルタクラス内に集約されたコード上の値で、アプリや設定画面からは変更できない（カテゴリを閉じるにはコードの変更が要る）。`GET /` が返す命令一覧も、製品経路では許可された命令だけになり、フラグに従う。QA 経路はこのフィルタの対象外で、全命令が使える。
+製品経路で実行できる命令は、カテゴリ別のフラグで決まる（`LiveVRControlChannelCommandFilter`、#1226）。命令はまずカテゴリに振り分けられ、そのカテゴリのフラグがオフの命令はディスパッチ前に **403** で拒否する。どのカテゴリにも属さない命令（この版が知らない命令を含む）も同様に拒否する（フェイルクローズド）。2026-11-07 の決定で全カテゴリを開けたため、現行では全175命令のうち **144件** が製品経路で実行できる。フラグはフィルタクラス内に集約されたコード上の値で、アプリや設定画面からは変更できない（カテゴリを閉じるにはコードの変更が要る）。`GET /` が返す命令一覧も、製品経路では許可された命令だけになり、フラグに従う。QA 経路はこのフィルタの対象外で、全命令が使える。
 
 | カテゴリ | フラグ | 対象命令 | 初期値 |
 |---|---|---|---|
@@ -74,9 +75,9 @@ LiveVR Studio は、localhost 上の HTTP で状態の読み取り・名前付�
 | 姿勢制御 | `AllowPoseControl` | `tracking.pose.face.set`／`tracking.pose.face.get`／`tracking.pose.face.clear`、`tracking.pose.body.set`／`tracking.pose.body.get`／`tracking.pose.body.clear`（#1572。QA の合成注入の製品化で、保持フレーム・検証は `tracking.debug.*` と同一の実体を共用） | 許可 |
 | その他の操作 | `AllowOtherOperations` | `framing.*`、`lighting.*`、`attachments.*`、`hotkey.*`／`hotkeys.*`、`custom_expression.*`、`parameter_mapping.*`、`tutorial.*`、`startup.*`、および `background.set_video_limit`、`background.set_playing`、`colorblend.set`、`help.show`、`help.show_section`、`help.show_terms_article`、`help.search`、`face.reset`、`calibration.hand`、`microphone.vowel_calibrate`、`microphone.vowel_calibrate_sequence`、`microphone.vowel_reset`、`microphone.vowel_cancel`、`microphone.refresh_devices`、`minimap.center`、`stagegizmo.view` | 許可 |
 
-フラグを持たず、製品経路では常時拒否する命令が **29件** ある。判定は命令名の形で行う（`debug.` で始まる命令、`.debug.` を含む命令、`.test.` を含む命令は、カテゴリ振り分けの前に一律で拒否）。
+フラグを持たず、製品経路では常時拒否する命令が **31件** ある。判定は命令名の形で行う（`debug.` で始まる命令、`.debug.` を含む命令、`.test.` を含む命令は、カテゴリ振り分けの前に一律で拒否）。
 
-- デバッグ・テスト系（25件）: `debug.mark`、`debug.capture`、`tracking.debug.face.set`、`tracking.debug.face.get`、`tracking.debug.face.clear`、`tracking.debug.body.set`、`tracking.debug.body.get`、`tracking.debug.body.clear`、`microphone.debug.synth.set`、`microphone.debug.synth.clear`、`ui.debug.toast.show`、`ui.debug.set_hidden`、`collab.debug.peer.start`、`collab.debug.peer.stop`、`collab.debug.peer.leave`、`collab.debug.peer.rejoin`、`collab.debug.peer.vanish`、`collab.debug.peer.reoffer`、`collab.debug.peer.set_model`、`collab.debug.peer.voice.set`、`collab.debug.peer.voice_state.set`、`collab.debug.peer.pose.set`、`collab.debug.link.set`、`collab.debug.link.release`、`collab.debug.link.reset`
+- デバッグ・テスト系（28件）: `debug.mark`、`debug.capture`、`tracking.debug.face.set`、`tracking.debug.face.get`、`tracking.debug.face.clear`、`tracking.debug.body.set`、`tracking.debug.body.get`、`tracking.debug.body.clear`、`microphone.debug.synth.set`、`microphone.debug.synth.clear`、`ui.debug.toast.show`、`ui.debug.set_hidden`、`collab.debug.peer.start`、`collab.debug.peer.stop`、`collab.debug.peer.leave`、`collab.debug.peer.rejoin`、`collab.debug.peer.vanish`、`collab.debug.peer.reoffer`、`collab.debug.peer.set_model`、`collab.debug.peer.voice.set`、`collab.debug.peer.voice_state.set`、`collab.debug.peer.pose.set`、`collab.debug.link.set`、`collab.debug.link.release`、`collab.debug.link.reset`
 - 仮想パートナー（2件）: `collab.virtual.show`、`collab.virtual.hide`（QA の試験設備であり、コラボ操作ではない）
 - 終了系（1件）: `app.quit`（終了系は製品 API の対象外）
 
@@ -99,7 +100,7 @@ curl -H "Authorization: Bearer <token>" -X POST http://127.0.0.1:17661/command -
 - QA 経路にトークンは無い。代わりに送信元ガード（§4.2）が両経路共通で効く。
 - 試験での標準手順は `tools/qa-control/TEST_METHOD.md` が正本（状態の復元、証跡、初回起動ダイアログの処理を含む）。CLI は `tools/qa-control/qa-control.sh`（環境変数 `LIVEVR_QA_URL` で URL、`LIVEVR_QA_TOKEN` で製品経路のトークンを渡せる）。
 
-### 3.2 命令一覧（全161件）
+### 3.2 命令一覧（全175件）
 
 `POST /command` のボディは `{"command":"<命令名>", ...}` の平坦な JSON で、値はすべて文字列。命令の応答は HTTP 200 ＋ `{"ok":true/false,"command":"<命令名>","panel":<現在のパネルID>, ...状態フィールド}`（失敗時は `"error"` が付く）。状態フィールドは `/status` と同じ形（`ok` と `version` を除く）。
 
@@ -393,4 +394,4 @@ AI（外部プログラム）が自分のアバターの姿勢を制御するた
 - **申し送り**:
   - 体・腕・手の姿勢合成注入（#1573、実装中）が着地したら、§3.2「合成注入・一時表示」の「実装中」の行を確定した命令名・引数で書き換える。
   - トラッキングビューアの状態（`trackingViewer`）を `/status` へ出す変更（[PR #1569](https://github.com/VTuber-Lab-dev/livevr-studio/pull/1569)、未マージ）が着地したら、§3.3 へ追記する。
-  - 本書はコード基準（`33dd4b90`）時点の内容である。命令の追加・変更が着地したら、本書と README の両方を同じ PR で追随させること。
+  - 本書はコード基準（`33d8d077`）時点の内容である。命令の追加・変更が着地したら、本書と README の両方を同じ PR で追随させること。
